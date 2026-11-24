@@ -7,11 +7,9 @@ namespace Labb2.Controllers
 {
     public class DishController : Controller
     {
-
         private List<Dish> GetDishes()
         {
             var dishes = HttpContext.Session.GetObject<List<Dish>>("DishList");
-
             if (dishes == null)
             {
                 dishes = new List<Dish>
@@ -39,13 +37,10 @@ namespace Labb2.Controllers
                         Diets = new List<Diet> { Diets[1], Diets[2] }
                     }
                 };
-
                 HttpContext.Session.SetObject("DishList", dishes);
             }
-
             return dishes;
         }
-
         public static List<Diet> Diets = new List<Diet>
         {
             new Diet { DietId = 1, Name = "Gluten" },
@@ -119,6 +114,7 @@ namespace Labb2.Controllers
             }
 
             ViewData["Den sammanlagda tiden"] = sum;
+            ViewBag.AntalValda = selectedDishes.Count;
             return View(dishes);
         }
 

@@ -18,9 +18,9 @@
 </form>
 
     @if (ViewData["Den sammanlagda tiden"] != null)
-{
-    <div class="alert alert-success mt-4">
-        <strong>@ViewBag.AntalValda</strong> rätter.
-        Total tillagningstid: <strong>@ViewData["Den sammanlagda tiden"] minuter</strong>!
-    </div>
-}
+    {
+        <div class="alert alert-success mt-4">
+            @ViewBag.AntalValda rätter, 
+            total tillagningstid: @ViewData["Den sammanlagda tiden"] minuter!
+        </div>
+    }
