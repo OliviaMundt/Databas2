@@ -73,6 +73,12 @@ namespace Labb2.Controllers
         [HttpPost]
         public IActionResult Create(CreateDishViewModel vm)
         {
+            if (!ModelState.IsValid)
+            {
+                vm.AllDiets = Diets;
+                return View(vm);
+            }
+
             List<Dish> dishes = GetDishes();
 
             var selectedDiets = Diets.Where(d => vm.ChosenDiets.Contains(d.DietId)).ToList();

@@ -11,11 +11,19 @@
 
 <form asp-action="Create" asp-controller="Dish">
 
-    <label class="mt-4">Name</label>
-    <input class="form-control" type="text" placeholder="Add the name" asp-for="Name" />
 
-    <label class="mt-4">Time</label>
-    <input class="form-control" type="number" placeholder="0" asp-for="Time" />
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+
+    <div class="form-group">
+        <label asp-for="Time"></label>
+        <input asp-for="Time" class="form-control" />
+        <span asp-validation-for="Time" class="text-danger"></span>
+    </div>
     
 
 
