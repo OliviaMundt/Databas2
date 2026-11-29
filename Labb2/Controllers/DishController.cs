@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Razor.Hosting;
 using Labb2;
+using Labb2.DAL;
 
 namespace Labb2.Controllers
 {
@@ -75,7 +76,8 @@ namespace Labb2.Controllers
         {
             if (!ModelState.IsValid)
             {
-                vm.AllDiets = Diets;
+                DietRepository repository = new DietRepository();
+                vm.AllDiets = repository.GetAllDiets();
                 return View(vm);
             }
 
