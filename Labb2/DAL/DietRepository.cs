@@ -24,7 +24,7 @@ public class DietRepository{
         List<Diet> AllDiets = new List<Diet>();
 
 
-        using (var cmd = dataSource.CreateCommand("SELECT id, namne FROM diet"))
+        using (var cmd = dataSource.CreateCommand("SELECT id, name FROM diet"))
         using (var reader = cmd.ExecuteReader())
         {
 

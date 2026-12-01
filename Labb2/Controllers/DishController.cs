@@ -8,66 +8,38 @@ namespace Labb2.Controllers
 {
     public class DishController : Controller
     {
-        private List<Dish> GetDishes()
+        private DishRepository _dishRepo = new DishRepository();
+        private DietRepository _dietRepo = new DietRepository();
+
+        public IActionResult Index(string? search, string? sortOrder)
         {
-            var dishes = HttpContext.Session.GetObject<List<Dish>>("DishList");
-            if (dishes == null)
+            ViewData["CurrentSearch"] = search;
+            ViewData["CurrentSort"] = sortOrder;
+
+            if (search != null)
             {
-                dishes = new List<Dish>
-                {
-                    new Dish
-                    {
-                        DishId = 1,
-                        Name = "Pannkakor",
-                        Time = 45,
-                        Diets = new List<Diet> { Diets[0], Diets[1] }
-                    },
-                    new Dish
-                    {
-                        DishId = 2,
-                        Name = "Köttbullar med mos",
-                        Time = 130,
-                        Diets = new List<Diet> { Diets[0] }
-                    },
-
-                    new Dish
-                    {
-                        DishId = 3,
-                        Name = "Linsgryta",
-                        Time = 30,
-                        Diets = new List<Diet> { Diets[1], Diets[2] }
-                    }
-                };
-                HttpContext.Session.SetObject("DishList", dishes);
+                return View(_dishRepo.SearchDishes(search));
             }
-            return dishes;
-        }
-        public static List<Diet> Diets = new List<Diet>
-        {
-            new Diet { DietId = 1, Name = "Gluten" },
-            new Diet { DietId = 2, Name = "Vegetariskt" },
-            new Diet { DietId = 3, Name = "Veganskt" },
 
-        };
-
-
-
-        public IActionResult Index()
-        {
-            return View(GetDishes());
+            if(sortOrder == "time")
+            {
+                return View(_dishRepo.SortDishByTime());
+            }
+            
+            return View(_dishRepo.GetAllDishes());
 
         }
 
+        [HttpGet]
         public IActionResult Create()
         {
             CreateDishViewModel vm = new CreateDishViewModel
             {
-                AllDiets = Diets,
+                AllDiets = _dietRepo.GetAllDiets(),
                 ChosenDiets = new List<int>()
             };
 
             return View(vm);
-
 
         }
 
@@ -76,25 +48,21 @@ namespace Labb2.Controllers
         {
             if (!ModelState.IsValid)
             {
-                DietRepository repository = new DietRepository();
-                vm.AllDiets = repository.GetAllDiets();
+                vm.AllDiets = _dietRepo.GetAllDiets();
                 return View(vm);
             }
 
-            List<Dish> dishes = GetDishes();
-
-            var selectedDiets = Diets.Where(d => vm.ChosenDiets.Contains(d.DietId)).ToList();
+            var allDiets = _dietRepo.GetAllDiets();
+            var selectedDiets = allDiets.Where(d => vm.ChosenDiets.Contains(d.DietId)).ToList();
 
             Dish newDish = new Dish
             {
-                DishId = dishes.Count + 1,
                 Name = vm.Name,
                 Time = vm.Time,
                 Diets = selectedDiets
             };
 
-            dishes.Add(newDish);
-            HttpContext.Session.SetObject("DishList", dishes);
+            _dishRepo.AddDish(newDish);
 
             return RedirectToAction("Index");
         }
@@ -104,7 +72,7 @@ namespace Labb2.Controllers
         public IActionResult Plan()
         {
             ViewData["Rubrik"] = "Planera din matlagning";
-            return View(GetDishes());
+            return View(_dishRepo.GetAllDishes());
         }
 
         [HttpPost]
@@ -113,7 +81,7 @@ namespace Labb2.Controllers
             ViewData["Rubrik"] = "Planera din matlagning";
 
             int sum = 0;
-            var dishes = GetDishes();
+            var dishes = _dishRepo.GetAllDishes();
             var selectedDishes = dishes.Where(d => DishList.Contains(d.DishId)).ToList();
 
             foreach (var dish in selectedDishes)
@@ -124,6 +92,18 @@ namespace Labb2.Controllers
             ViewData["Den sammanlagda tiden"] = sum;
             ViewBag.AntalValda = selectedDishes.Count;
             return View(dishes);
+        }
+
+        [HttpGet]
+        public IActionResult Edit()
+        {
+            
+        }
+
+        [HttpPost]
+        public IActionResult Edit()
+        {
+            
         }
 
     }

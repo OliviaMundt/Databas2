@@ -16,6 +16,13 @@
     <a asp-controller="Dish" asp-action="Create" class="btn btn-primary">Lägg till recept</a>
 </p>
 
+<form method="get" asp-action="Index">
+    <input type="text" name="search" value="@ViewData["CurrentSearch"]" placeholder="Sök maträtt... "/>
+    <button type="submit" class="btn btn-primary">Sök</button>
+    <a asp-action="Index" class="btn btn-secondary">Rensa</a>
+    <a asp-action="Index" asp-route-sortOrder="time" class="btn btn-outline-secondary">Sortera på tid</a>
+</form>
+
 <table class="table">
     <thead>
         <tr>
