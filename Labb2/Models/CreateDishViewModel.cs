@@ -13,5 +13,7 @@ namespace Labb2.Models
 
         public List<int> ChosenDiets { get; set; } = new List<int>();
 
+        public int DishId { get; set; }
+
     }
 }

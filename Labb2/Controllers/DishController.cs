@@ -21,11 +21,11 @@ namespace Labb2.Controllers
                 return View(_dishRepo.SearchDishes(search));
             }
 
-            if(sortOrder == "time")
+            if (sortOrder == "time")
             {
                 return View(_dishRepo.SortDishByTime());
             }
-            
+
             return View(_dishRepo.GetAllDishes());
 
         }
@@ -95,15 +95,69 @@ namespace Labb2.Controllers
         }
 
         [HttpGet]
-        public IActionResult Edit()
+        public IActionResult Edit(int id)
         {
-            
+            Dish? dish = _dishRepo.GetDishById(id);
+            if (dish == null)
+            {
+                return NotFound();
+            }
+
+            CreateDishViewModel vm = new CreateDishViewModel
+            {
+                DishId = dish.DishId,
+                Name = dish.Name,
+                Time = dish.Time,
+                AllDiets = _dietRepo.GetAllDiets(),
+                ChosenDiets = dish.Diets.Select(d => d.DietId).ToList()
+            };
+            return View(vm);
         }
 
         [HttpPost]
-        public IActionResult Edit()
+        public IActionResult Edit(CreateDishViewModel vm, string action)
         {
-            
+            if (action == "delete")
+            {
+                Dish? dish = _dishRepo.GetDishById(vm.DishId);
+                if (dish == null)
+                {
+                    return NotFound();
+                }
+
+                _dishRepo.DeleteDish(dish);
+                return RedirectToAction("Index");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                vm.AllDiets = _dietRepo.GetAllDiets();
+                if (vm.ChosenDiets == null)
+                {
+                    vm.ChosenDiets = new List<int>();
+                }
+                return View(vm);
+            }
+
+            List<Diet> selectedDiets = new List<Diet>();
+            if (vm.ChosenDiets != null)
+            {
+                foreach (int dietId in vm.ChosenDiets)
+                {
+                    selectedDiets.Add(new Diet { DietId = dietId });
+                }
+            }
+
+            Dish dishUpdate = new Dish
+            {
+                DishId = vm.DishId,
+                Name = vm.Name,
+                Time = vm.Time,
+                Diets = selectedDiets
+            };
+
+            _dishRepo.UpdateDish(dishUpdate);
+            return RedirectToAction("Index");
         }
 
     }

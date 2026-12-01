@@ -1,0 +1,39 @@
+@model Labb2.Models.CreateDishViewModel
+
+<h1>Redigera maträtt</h1>
+<p>Ändra eller ta bort maträtten.</p>
+
+
+<form asp-action="Edit" asp-controller="Dish">
+
+    <input type="hidden" asp-for="DishId" />
+    
+    <div class="form-group">
+        <label asp-for="Name"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+
+
+    <div class="form-group">
+        <label asp-for="Time"></label>
+        <input asp-for="Time" class="form-control" />
+        <span asp-validation-for="Time" class="text-danger"></span>
+    </div>
+    
+
+
+    @foreach (Diet diet in Model.AllDiets)
+    {
+        <div>
+            <input type="checkbox" 
+            value="@diet.DietId" 
+            name="ChosenDiets" 
+            checked="@Model.ChosenDiets.Contains(diet.DietId)"/> @diet.Name
+        </div>
+    }
+
+  
+
+    <button class="btn btn-primary mt-4" type="submit">Ok</button>
+</form>

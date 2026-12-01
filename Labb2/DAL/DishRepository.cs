@@ -155,6 +155,12 @@ public class DishRepository
 
         }
 
+        using (var deleteCmd = dataSource.CreateCommand("DELETE FROM dish_diet WHERE dish_id = $1"))
+        {
+            deleteCmd.Parameters.AddWithValue(dish.DishId);
+            deleteCmd.ExecuteNonQuery();
+        }
+        
         if (dish.Diets != null)
         {
             foreach (Diet diet in dish.Diets)
@@ -224,6 +230,34 @@ public class DishRepository
 
         }
         return AllDishes;
+    }
+
+
+    public Dish? GetDishById(int id)
+    {
+        var connectionString = "Host=localhost;Port=5432;Database=receptdb;Username=postgres;Password=Gloria123";
+        using var dataSource = NpgsqlDataSource.Create(connectionString);
+
+        using (var cmd = dataSource.CreateCommand("SELECT id, name, cooking_time FROM dish WHERE id = $1"))
+        {
+            cmd.Parameters.AddWithValue(id);
+            using (var reader = cmd.ExecuteReader())
+            {
+                if (reader.Read())
+                {
+                    Dish dish = new Dish
+                    {
+                        DishId = reader.GetInt32(0),
+                        Name = reader.GetString(1),  
+                        Time = reader.GetInt32(2),
+                        Diets = GetAllDietsByDish(id)                  
+                    };
+                    return dish;
+                }
+            }
+        }
+        return null; 
+
     }
 
 
