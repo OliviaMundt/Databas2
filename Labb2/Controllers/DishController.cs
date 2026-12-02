@@ -11,10 +11,12 @@ namespace Labb2.Controllers
         private DishRepository _dishRepo = new DishRepository();
         private DietRepository _dietRepo = new DietRepository();
 
-        public IActionResult Index(string? search, string? sortOrder)
+        public IActionResult Index(string? search, string? sortOrder, int? dietId)
         {
             ViewData["CurrentSearch"] = search;
             ViewData["CurrentSort"] = sortOrder;
+            ViewData["CurrentDiet"] = dietId;
+            ViewBag.AllDiets = _dietRepo.GetAllDiets();
 
             if (search != null)
             {
@@ -24,6 +26,11 @@ namespace Labb2.Controllers
             if (sortOrder == "time")
             {
                 return View(_dishRepo.SortDishByTime());
+            }
+
+            if (dietId.HasValue)
+            {
+                return View(_dishRepo.FilterDishesByDiet(dietId.Value));
             }
 
             return View(_dishRepo.GetAllDishes());

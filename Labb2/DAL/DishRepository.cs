@@ -160,7 +160,7 @@ public class DishRepository
             deleteCmd.Parameters.AddWithValue(dish.DishId);
             deleteCmd.ExecuteNonQuery();
         }
-        
+
         if (dish.Diets != null)
         {
             foreach (Diet diet in dish.Diets)
@@ -260,5 +260,20 @@ public class DishRepository
 
     }
 
+    public List<Dish> FilterDishesByDiet(int dietId)
+    {
+        List<Dish> allDishes = GetAllDishes();
+        List<Dish> filteredDishes = new List<Dish>();
+
+        foreach (Dish dish in allDishes)
+        {
+            if (dish.Diets != null && dish.Diets.Any(d => d.DietId == dietId))
+            {
+                filteredDishes.Add(dish);
+            }
+        }
+
+        return filteredDishes;
+    }
 
 }

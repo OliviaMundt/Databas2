@@ -1,5 +1,28 @@
 ﻿@model List<Labb2.Models.Dish>
 
+
+@{
+    Dictionary<string, int>? dietCounts = new Dictionary<string, int>();
+
+    foreach (Dish dish in Model)
+    {
+        if (dish.Diets != null)
+        {
+            foreach (Diet diet in dish.Diets)
+            {
+                if (dietCounts.ContainsKey(diet.Name))
+                {
+                    dietCounts[diet.Name]++;
+                }
+                else
+                {
+                    dietCounts[diet.Name] = 1;
+                }
+            }
+        }
+    }
+}
+
 <h1>@ViewData["Rubrik"]</h1>
 <p>Kryssa i de rätter du vill laga för att räkna ut den totala tillagningstiden:</p>
 
@@ -8,7 +31,7 @@
     @foreach (var dish in Model)
     {
         <div>
-            <input type="checkbox" value="@dish.DishId" name="DishList" /> 
+            <input type="checkbox" value="@dish.DishId" name="DishList" />
             @dish.Name @dish.Time min
         </div>
     }
@@ -17,10 +40,29 @@
 
 </form>
 
-    @if (ViewData["Den sammanlagda tiden"] != null)
-    {
-        <div class="alert alert-success mt-4">
-            @ViewBag.AntalValda rätter, 
-            total tillagningstid: @ViewData["Den sammanlagda tiden"] minuter!
-        </div>
-    }
+@if (ViewData["Den sammanlagda tiden"] != null)
+{
+    <div class="alert alert-success mt-4">
+        @ViewBag.AntalValda rätter,
+        total tillagningstid: @ViewData["Den sammanlagda tiden"] minuter!
+    </div>
+}
+
+<div style="max-width: 450px; margin-top: 20px;">
+    <h4>Fördelning av dieter bland maträtterna</h4>
+    <canvas id="dietChart"></canvas>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    new Chart(document.getElementById('dietChart'), {
+        type: 'pie',
+        data: {
+            labels: @Html.Raw(Json.Serialize(dietCounts.Keys)),
+            datasets: [{
+                label: 'Antal maträtter',
+                data: @Html.Raw(Json.Serialize(dietCounts.Values))
+            }]
+        }
+    });
+</script>
